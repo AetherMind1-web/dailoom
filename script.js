@@ -29,10 +29,10 @@ function renderMemories(){
 }
 function renderActivityGraph(){
  const dates=Array.from({length:7},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6+i);return dateKey(d)});
- const values=dates.map(date=>({date,created:state.activityLog.filter(a=>a.date===date&&a.type==="task-added").length,done:state.activityLog.filter(a=>a.date===date&&a.type==="task-done").length,habits:state.activityLog.filter(a=>a.date===date&&a.type==="habit-check").length}));
- const max=Math.max(1,...values.flatMap(v=>[v.created,v.done,v.habits]));
- $("activityGraph").innerHTML=values.map(v=>'<div class="activity-day"><div class="activity-bars"><span class="activity-bar created" style="height:'+Math.max(3,v.created/max*76)+'px" title="'+v.created+' tasks added"></span><span class="activity-bar completed" style="height:'+Math.max(3,v.done/max*76)+'px" title="'+v.done+' tasks completed"></span><span class="activity-bar habit" style="height:'+Math.max(3,v.habits/max*76)+'px" title="'+v.habits+' habit check-ins"></span></div><small>'+new Intl.DateTimeFormat(undefined,{weekday:"short"}).format(new Date(v.date+"T12:00:00"))+'</small><b>'+ (v.done+v.habits)+'</b></div>').join("");
- const added=values.reduce((n,v)=>n+v.created,0),completed=values.reduce((n,v)=>n+v.done,0),habits=values.reduce((n,v)=>n+v.habits,0); $("activitySummary").textContent=added+" tasks added · "+completed+" tasks completed · "+habits+" habit check-ins across the last 7 days.";
+ const values=dates.map(date=>({date,created:state.activityLog.filter(a=>a.date===date&&a.type==="task-added").length,done:state.activityLog.filter(a=>a.date===date&&a.type==="task-done").length,habits:state.activityLog.filter(a=>a.date===date&&a.type==="habit-check").length,schedule:state.activityLog.filter(a=>a.date===date&&a.type==="schedule-done").length}));
+ const max=Math.max(1,...values.flatMap(v=>[v.created,v.done,v.habits,v.schedule]));
+ $("activityGraph").innerHTML=values.map(v=>'<div class="activity-day"><div class="activity-bars"><span class="activity-bar created" style="height:'+Math.max(3,v.created/max*76)+'px" title="'+v.created+' tasks added"></span><span class="activity-bar completed" style="height:'+Math.max(3,v.done/max*76)+'px" title="'+v.done+' tasks completed"></span><span class="activity-bar habit" style="height:'+Math.max(3,v.habits/max*76)+'px" title="'+v.habits+' habit check-ins"></span><span class="activity-bar scheduled" style="height:'+Math.max(3,v.schedule/max*76)+'px" title="'+v.schedule+' scheduled activities completed"></span></div><small>'+new Intl.DateTimeFormat(undefined,{weekday:"short"}).format(new Date(v.date+"T12:00:00"))+'</small><b>'+ (v.done+v.habits)+'</b></div>').join("");
+ const added=values.reduce((n,v)=>n+v.created,0),completed=values.reduce((n,v)=>n+v.done,0),habits=values.reduce((n,v)=>n+v.habits,0),scheduled=values.reduce((n,v)=>n+v.schedule,0); $("activitySummary").textContent=added+" tasks added · "+completed+" tasks completed · "+habits+" habit check-ins · "+scheduled+" scheduled activities completed across the last 7 days.";
 }
 function loadDayReflection(){const k=$("reflectionDate").value||todayKey,entry=state.dayNotes[k]||{};$("dayCategory").value=entry.category||"Memory";$("dayNote").value=entry.note||"";$("deleteDayNote").disabled=!entry.note;$("dayNoteStatus").textContent=entry.note||entry.category?"Saved reflection for "+k:"No reflection saved for this date yet."}
 function loadMonthlyReflection(){const k=$("reflectionMonth").value,entry=state.monthlyReflections[k]||{};$("monthWins").value=entry.wins||"";$("monthLearned").value=entry.learned||"";$("monthImprove").value=entry.improve||"";const hasEntry=!!(entry.wins||entry.learned||entry.improve);$("deleteMonthNote").disabled=!hasEntry;$("monthNoteStatus").textContent=hasEntry?"Saved reflection for "+k:"No monthly reflection saved yet."}
@@ -88,7 +88,7 @@ document.addEventListener("click",e=>{let el=e.target.closest("button");if(!el)r
   if(!activity.trim()||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(start)||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(end)||start>=end){toast("Enter a name and valid start/end times.");return;}
   item.activity=activity.trim();item.start=start;item.end=end;save();toast("Activity updated.");
  }
- else if(d.copyScheduleDay!==undefined){
+ else if(el.id==="copyScheduleDay"){
   const target=Number($("scheduleDay").value),names=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
   if(target===1){toast("Choose another day to copy Monday’s routine.");return;}
   const monday=state.schedule.filter(x=>Number(x.day)===1);
