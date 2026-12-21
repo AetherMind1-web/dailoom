@@ -200,4 +200,6 @@ $("stopwatchReset").addEventListener("click",e=>{
  sw.elapsed=0;sw.startedAt=null;sw.laps=[];localStorage.setItem(KEY,JSON.stringify(state));renderStopwatch();toast("Stopwatch reset.");
 });
 
+renderStopwatch();
+setInterval(()=>{if(state.stopwatch.startedAt!==null&&state.stopwatch.startedAt!==undefined)renderStopwatch()},50);
 render();
