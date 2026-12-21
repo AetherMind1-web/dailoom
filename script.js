@@ -46,7 +46,7 @@ function renderSchedule(){
  const date=scheduleDateForDay(day);
  $("scheduleList").innerHTML=items.length?items.map(x=>{
   const status=state.scheduleLog[date+"_"+x.id]||"";
-  return '<article class="schedule-item '+(status==="done"?"schedule-done":status==="skipped"?"schedule-skipped":"")+'"><div class="schedule-time"><b>'+esc(x.start)+'</b><span>'+esc(x.end)+'</span></div><div class="schedule-detail"><strong>'+esc(x.activity)+'</strong><span class="schedule-category">'+esc(x.category)+'</span><span class="schedule-status">'+(status==="done"?"Completed":status==="skipped"?"Skipped":"Not marked")+'</span></div><div class="schedule-actions"><button type="button" class="check '+(status==="done"?"checked":"")+'" data-schedule-status="done" data-schedule-id="'+x.id+'">'+(status==="done"?"✓ Done":"Done")+'</button><button type="button" class="check '+(status==="skipped"?"checked":"")+'" data-schedule-status="skipped" data-schedule-id="'+x.id+'">Skip</button><button type="button" class="delete" data-edit-schedule="'+x.id+'" aria-label="Edit activity">✎</button><button type="button" class="delete" data-delete-schedule="'+x.id+'" aria-label="Delete activity">×</button></div></article>';
+  return '<article class="schedule-item '+(status==="done"?"schedule-done":status==="skipped"?"schedule-skipped":"")+'"><div class="schedule-time"><b>'+esc(x.start)+'</b><span>'+esc(x.end)+'</span></div><div class="schedule-card"><div class="schedule-detail"><strong>'+esc(x.activity)+'</strong><span class="schedule-category">'+esc(x.category)+'</span><span class="schedule-status">'+(status==="done"?"Completed":status==="skipped"?"Skipped":"Planned")+'</span></div><div class="schedule-actions"><button type="button" class="check '+(status==="done"?"checked":"")+'" data-schedule-status="done" data-schedule-id="'+x.id+'">'+(status==="done"?"✓ Done":"Mark done")+'</button><button type="button" class="check '+(status==="skipped"?"checked":"")+'" data-schedule-status="skipped" data-schedule-id="'+x.id+'">Skip</button><button type="button" class="delete" data-edit-schedule="'+x.id+'" aria-label="Edit activity">✎</button><button type="button" class="delete" data-delete-schedule="'+x.id+'" aria-label="Delete activity">×</button></div></div></article>';
  }).join(""):'<p class="empty">No activities planned for '+names[day]+'. Add one above or copy Monday’s routine.</p>';
 }
 \nfunction render(){
@@ -115,4 +115,40 @@ $("deleteMonthNote").addEventListener("click",()=>{const k=$("reflectionMonth").
 $("clearCompleted").addEventListener("click",()=>{let n=state.tasks.length;state.tasks=state.tasks.filter(x=>!x.done);save();toast(n===state.tasks.length?"No completed tasks to clear.":"Completed tasks cleared.")});
 $("menuToggle").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
 document.querySelectorAll(".nav-link").forEach(a=>a.addEventListener("click",()=>{$("sidebar").classList.remove("open");document.querySelectorAll(".nav-link").forEach(x=>x.classList.remove("active"));a.classList.add("active")}));
+
+function addScheduleDraftRow(startTime,endTime){
+ const rows=$("scheduleDraftRows"),row=document.createElement("div");
+ const start=startTime||(rows.children.length?rows.lastElementChild.querySelector('[data-draft="end"]').value:"08:00");
+ const end=endTime||(String((Number(start.slice(0,2))+1)%24).padStart(2,"0")+":"+start.slice(3));
+ row.className="schedule-draft-row";
+ row.innerHTML='<div class="draft-row-top"><span class="draft-number">ACTIVITY '+(rows.children.length+1)+'</span><button type="button" class="draft-remove" aria-label="Remove activity" data-remove-draft>×</button></div><label class="draft-activity-label">Activity<input data-draft="activity" maxlength="70" placeholder="e.g. Mathematics study" required></label><div class="draft-time-row"><label>Start time<input data-draft="start" type="time" value="'+start+'" required></label><label>End time<input data-draft="end" type="time" value="'+end+'" required></label></div><label>Category<select data-draft="category"><option>Study</option><option>Work</option><option>Sleep</option><option>Exercise</option><option>Meals</option><option>Personal</option><option>Break</option><option>Other</option></select></label>';
+ rows.appendChild(row);
+}
+function scheduleMinutes(t){const p=t.split(":").map(Number);return p[0]*60+p[1]}
+function scheduleOverlap(a,b){
+ const a0=scheduleMinutes(a.start),b0=scheduleMinutes(b.start),a1=scheduleMinutes(a.end)+(scheduleMinutes(a.end)<=a0?1440:0),b1=scheduleMinutes(b.end)+(scheduleMinutes(b.end)<=b0?1440:0);
+ return (a0<b1&&a1>b0)||(a0+1440<b1&&a1+1440>b0)||(b0+1440<a1&&b1+1440>a0);
+}
+$("scheduleDay").value=String(now.getDay());
+addScheduleDraftRow("08:00","09:00");
+$("addScheduleRow").addEventListener("click",()=>addScheduleDraftRow());
+$("scheduleDraftRows").addEventListener("click",e=>{
+ const btn=e.target.closest("[data-remove-draft]");if(!btn)return;
+ if($("scheduleDraftRows").children.length===1){toast("Keep at least one activity row.");return;}
+ btn.closest(".schedule-draft-row").remove();
+ [...$("scheduleDraftRows").children].forEach((r,i)=>r.querySelector(".draft-number").textContent="ACTIVITY "+(i+1));
+});
+$("scheduleDay").addEventListener("change",renderSchedule);
+$("scheduleForm").addEventListener("submit",e=>{
+ e.preventDefault();const day=Number($("scheduleDay").value);
+ const drafts=[...$("scheduleDraftRows").children].map(row=>({activity:row.querySelector('[data-draft="activity"]').value.trim(),start:row.querySelector('[data-draft="start"]').value,end:row.querySelector('[data-draft="end"]').value,category:row.querySelector('[data-draft="category"]').value}));
+ if(!drafts.length||drafts.some(x=>!x.activity||!x.start||!x.end||x.start===x.end)){toast("Complete each activity and choose valid times.");return;}
+ let overlap=false;
+ for(let i=0;i<drafts.length;i++){if(state.schedule.some(x=>Number(x.day)===day&&scheduleOverlap(drafts[i],x)))overlap=true;for(let j=i+1;j<drafts.length;j++)if(scheduleOverlap(drafts[i],drafts[j]))overlap=true;}
+ if(overlap&&!confirm("Some activities overlap in time. Save the full schedule anyway?"))return;
+ drafts.forEach(x=>state.schedule.push({id:uid(),day,...x}));
+ $("scheduleDraftRows").innerHTML="";addScheduleDraftRow("08:00","09:00");
+ save();toast(drafts.length+" activities added to "+["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][day]+".");
+});
+
 render();
