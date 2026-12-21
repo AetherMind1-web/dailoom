@@ -1,6 +1,6 @@
 const KEY="dailoom_v1", $=id=>document.getElementById(id), now=new Date(), dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"), todayKey=dateKey(now);
 let state;try{state=JSON.parse(localStorage.getItem(KEY))||{tasks:[],goals:[],habits:[],events:[],markedDays:[]}}catch{state={tasks:[],goals:[],habits:[],events:[],markedDays:[]}}
-state.markedDays=Array.isArray(state.markedDays)?state.markedDays:[];state.dayNotes=state.dayNotes&&typeof state.dayNotes==="object"?state.dayNotes:{};state.monthlyReflections=state.monthlyReflections&&typeof state.monthlyReflections==="object"?state.monthlyReflections:{};state.activityLog=Array.isArray(state.activityLog)?state.activityLog:[];state.schedule=Array.isArray(state.schedule)?state.schedule:[];state.scheduleLog=state.scheduleLog&&typeof state.scheduleLog==="object"?state.scheduleLog:{};let toastTimer;const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+state.markedDays=Array.isArray(state.markedDays)?state.markedDays:[];state.dayNotes=state.dayNotes&&typeof state.dayNotes==="object"?state.dayNotes:{};state.monthlyReflections=state.monthlyReflections&&typeof state.monthlyReflections==="object"?state.monthlyReflections:{};state.activityLog=Array.isArray(state.activityLog)?state.activityLog:[];state.schedule=Array.isArray(state.schedule)?state.schedule:[];state.scheduleLog=state.scheduleLog&&typeof state.scheduleLog==="object"?state.scheduleLog:{};state.stopwatch=state.stopwatch&&typeof state.stopwatch==="object"?state.stopwatch:{elapsed:0,startedAt:null,laps:[],sessions:[]};state.stopwatch.elapsed=Number(state.stopwatch.elapsed)||0;state.stopwatch.laps=Array.isArray(state.stopwatch.laps)?state.stopwatch.laps:[];state.stopwatch.sessions=Array.isArray(state.stopwatch.sessions)?state.stopwatch.sessions:[];let toastTimer;const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render()};
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2100)}
@@ -38,6 +38,14 @@ function loadDayReflection(){const k=$("reflectionDate").value||todayKey,entry=s
 function loadMonthlyReflection(){const k=$("reflectionMonth").value,entry=state.monthlyReflections[k]||{};$("monthWins").value=entry.wins||"";$("monthLearned").value=entry.learned||"";$("monthImprove").value=entry.improve||"";const hasEntry=!!(entry.wins||entry.learned||entry.improve);$("deleteMonthNote").disabled=!hasEntry;$("monthNoteStatus").textContent=hasEntry?"Saved reflection for "+k:"No monthly reflection saved yet."}
 
 function scheduleDateForDay(day){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate());d.setDate(d.getDate()+((Number(day)-d.getDay()+7)%7));return dateKey(d)}
+function renderScheduleTimeline(items,day,date){
+ const hours=Array.from({length:24},(_,h)=>'<div class="timeline-hour" style="top:'+(h/24*100)+'%"><span>'+String(h).padStart(2,"0")+':00</span><i></i></div>').join("");
+ const blocks=items.map(x=>{
+  const start=scheduleMinutes(x.start),rawEnd=scheduleMinutes(x.end),end=rawEnd<=start?rawEnd+1440:rawEnd,duration=Math.max(20,end-start),top=start/1440*100,height=Math.max(duration/1440*100,1.35),status=state.scheduleLog[date+"_"+x.id]||"";
+  return '<div class="timeline-block '+(status==="done"?"is-done":status==="skipped"?"is-skipped":"")+'" style="top:'+top+'%;height:'+height+'%" title="'+esc(x.activity)+' · '+esc(x.start)+'–'+esc(x.end)+'"><b>'+esc(x.activity)+'</b><span>'+esc(x.start)+'–'+esc(x.end)+' · '+esc(x.category)+'</span></div>';
+ }).join("");
+ $("scheduleTimeline").innerHTML='<div class="timeline-hours">'+hours+'</div><div class="timeline-blocks">'+(blocks||'<p class="timeline-empty">Add activities to see your day take shape.</p>')+'</div>';
+}
 function renderSchedule(){
  const day=Number($("scheduleDay").value),names=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
  const items=state.schedule.filter(x=>Number(x.day)===day).slice().sort((a,b)=>a.start.localeCompare(b.start));
@@ -48,6 +56,7 @@ function renderSchedule(){
   const status=state.scheduleLog[date+"_"+x.id]||"";
   return '<article class="schedule-item '+(status==="done"?"schedule-done":status==="skipped"?"schedule-skipped":"")+'"><div class="schedule-time"><b>'+esc(x.start)+'</b><span>'+esc(x.end)+'</span></div><div class="schedule-card"><div class="schedule-detail"><strong>'+esc(x.activity)+'</strong><span class="schedule-category">'+esc(x.category)+'</span><span class="schedule-status">'+(status==="done"?"Completed":status==="skipped"?"Skipped":"Planned")+'</span></div><div class="schedule-actions"><button type="button" class="check '+(status==="done"?"checked":"")+'" data-schedule-status="done" data-schedule-id="'+x.id+'">'+(status==="done"?"✓ Done":"Mark done")+'</button><button type="button" class="check '+(status==="skipped"?"checked":"")+'" data-schedule-status="skipped" data-schedule-id="'+x.id+'">Skip</button><button type="button" class="delete" data-edit-schedule="'+x.id+'" aria-label="Edit activity">✎</button><button type="button" class="delete" data-delete-schedule="'+x.id+'" aria-label="Delete activity">×</button></div></div></article>';
  }).join(""):'<p class="empty">No activities planned for '+names[day]+'. Add one above or copy Monday’s routine.</p>';
+ renderScheduleTimeline(items,day,date);
 }
 \nfunction render(){
  const done=state.tasks.filter(x=>x.done).length,checked=state.habits.filter(x=>x.checked===todayKey).length;
@@ -150,5 +159,39 @@ $("scheduleForm").addEventListener("submit",e=>{
  $("scheduleDraftRows").innerHTML="";addScheduleDraftRow("08:00","09:00");
  save();toast(drafts.length+" activities added to "+["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][day]+".");
 });
+
+function stopwatchElapsed(){const sw=state.stopwatch;return sw.elapsed+(sw.startedAt?Date.now()-sw.startedAt:0)}
+function formatStopwatch(ms){const total=Math.max(0,Math.floor(ms)),hund=Math.floor(total%1000/10),sec=Math.floor(total/1000)%60,min=Math.floor(total/60000)%60,hr=Math.floor(total/3600000);return String(hr).padStart(2,"0")+":"+String(min).padStart(2,"0")+":"+String(sec).padStart(2,"0")+"."+String(hund).padStart(2,"0")}
+function renderStopwatch(){
+ const sw=state.stopwatch,running=!!sw.startedAt;
+ $("stopwatchDisplay").textContent=formatStopwatch(stopwatchElapsed());
+ $("stopwatchState").textContent=running?"STOPWATCH RUNNING":sw.elapsed>0?"PAUSED":"READY";
+ $("stopwatchStart").textContent=running?"Ⅱ Pause":"▶ Start";
+ $("stopwatchLap").disabled=!running;
+ $("stopwatchLaps").innerHTML=sw.laps.length?sw.laps.slice().reverse().map((lap,i)=>'<li><span>Lap '+(sw.laps.length-i)+'</span><b>'+formatStopwatch(lap.total)+'</b><small>+'+formatStopwatch(lap.split)+'</small></li>').join(""):'<li class="empty">Your lap times will appear here.</li>';
+ $("stopwatchLapCount").textContent=sw.laps.length+" "+(sw.laps.length===1?"lap":"laps");
+ $("stopwatchSessions").innerHTML=sw.sessions.length?sw.sessions.slice(0,8).map(x=>'<div class="stopwatch-session"><span>'+esc(x.date)+'</span><b>'+formatStopwatch(x.duration)+'</b></div>').join(""):'<p class="empty">Paused sessions will be saved here.</p>';
+ $("stopwatchSessionCount").textContent=sw.sessions.length+" "+(sw.sessions.length===1?"session":"sessions");
+}
+$("stopwatchStart").addEventListener("click",()=>{
+ const sw=state.stopwatch;
+ if(sw.startedAt){
+  sw.elapsed=stopwatchElapsed();sw.startedAt=null;
+  if(sw.elapsed>0){sw.sessions.unshift({date:todayKey,duration:sw.elapsed});sw.sessions=sw.sessions.slice(0,30);state.activityLog.push({type:"stopwatch-session",date:todayKey,durationMs:sw.elapsed});}
+  save();toast("Stopwatch paused and session saved.");
+ }else{sw.startedAt=Date.now();save();toast("Stopwatch started.");}
+ renderStopwatch();
+});
+$("stopwatchLap").addEventListener("click",()=>{
+ const sw=state.stopwatch;if(!sw.startedAt)return;
+ const total=stopwatchElapsed(),previous=sw.laps.length?sw.laps[sw.laps.length-1].total:0;
+ sw.laps.push({total,split:total-previous});localStorage.setItem(KEY,JSON.stringify(state));renderStopwatch();
+});
+$("stopwatchReset").addEventListener("click",()=>{
+ const sw=state.stopwatch;if(!confirm("Reset the stopwatch and clear its lap times? Saved sessions will remain."))return;
+ sw.elapsed=0;sw.startedAt=null;sw.laps=[];save();renderStopwatch();toast("Stopwatch reset.");
+});
+renderStopwatch();
+setInterval(()=>{if(state.stopwatch.startedAt)renderStopwatch()},50);
 
 render();
