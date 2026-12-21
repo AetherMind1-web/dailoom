@@ -1,6 +1,6 @@
 const KEY="dailoom_v1", $=id=>document.getElementById(id), now=new Date(), dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"), todayKey=dateKey(now);
 let state;try{state=JSON.parse(localStorage.getItem(KEY))||{tasks:[],goals:[],habits:[],events:[],markedDays:[]}}catch{state={tasks:[],goals:[],habits:[],events:[],markedDays:[]}}
-state.markedDays=Array.isArray(state.markedDays)?state.markedDays:[];let toastTimer;const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+state.markedDays=Array.isArray(state.markedDays)?state.markedDays:[];state.dayNotes=state.dayNotes&&typeof state.dayNotes==="object"?state.dayNotes:{};state.monthlyReflections=state.monthlyReflections&&typeof state.monthlyReflections==="object"?state.monthlyReflections:{};let toastTimer;const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render()};
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2100)}
@@ -22,6 +22,8 @@ function renderCalendar(totalDays){
  $("yearCalendar").innerHTML=months.join("");
  $("markedCount").textContent=state.markedDays.length+" marked";
 }
+function loadDayReflection(){const k=$("reflectionDate").value||todayKey,entry=state.dayNotes[k]||{};$("dayCategory").value=entry.category||"Memory";$("dayNote").value=entry.note||"";$("dayNoteStatus").textContent=entry.note||entry.category?"Saved reflection for "+k:"No reflection saved for this date yet."}
+function loadMonthlyReflection(){const k=$("reflectionMonth").value,entry=state.monthlyReflections[k]||{};$("monthWins").value=entry.wins||"";$("monthLearned").value=entry.learned||"";$("monthImprove").value=entry.improve||"";$("monthNoteStatus").textContent=entry.wins||entry.learned||entry.improve?"Saved reflection for "+k:"No monthly reflection saved yet."}
 function render(){
  const done=state.tasks.filter(x=>x.done).length,checked=state.habits.filter(x=>x.checked===todayKey).length;
  $("completedStat").textContent=done;$("goalsStat").textContent=state.goals.length;$("habitsStat").textContent=checked;
@@ -34,7 +36,7 @@ function render(){
  $("countdownList").innerHTML=state.events.length?state.events.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>{const n=Math.ceil((new Date(x.date+"T00:00:00")-new Date(todayKey+"T00:00:00"))/86400000);return '<div class="countdown"><div><strong>'+esc(x.name)+'</strong><small>'+dateLabel(new Date(x.date+"T00:00:00"))+'</small></div><span class="count-days">'+(n>0?n+" days":n===0?"Today":Math.abs(n)+" days ago")+'</span><button class="delete" data-del-event="'+x.id+'">×</button></div>'}).join(""):'<p class="empty">Add a date worth looking forward to.</p>';
  $("insightTasks").textContent=done+" tasks completed";$("insightGoals").textContent=state.goals.length+" "+(state.goals.length===1?"goal":"goals")+" in progress";$("insightHabits").textContent=state.habits.length+" habits created";
 }
-$("today").textContent=dateLabel(now);$("taskDate").textContent=dateLabel(now);$("eventDate").min=todayKey;
+$("today").textContent=dateLabel(now);$("taskDate").textContent=dateLabel(now);$("eventDate").min=todayKey;$("reflectionDate").value=todayKey;$("reflectionMonth").value=todayKey.slice(0,7);loadDayReflection();loadMonthlyReflection();
 $("taskForm").addEventListener("submit",e=>{e.preventDefault();let v=$("taskInput").value.trim();if(!v)return;state.tasks.unshift({id:uid(),text:v,done:false});$("taskInput").value="";save();toast("Task added to your day.")});
 $("goalForm").addEventListener("submit",e=>{e.preventDefault();let v=$("goalInput").value.trim();if(!v)return;state.goals.push({id:uid(),text:v,progress:0});$("goalInput").value="";save();toast("A new goal begins.")});
 $("habitForm").addEventListener("submit",e=>{e.preventDefault();let v=$("habitInput").value.trim();if(!v)return;state.habits.push({id:uid(),text:v,checked:null});$("habitInput").value="";save();toast("Habit added. Start small.")});
@@ -49,6 +51,10 @@ document.addEventListener("click",e=>{let el=e.target.closest("button");if(!el)r
  else if(d.habit){let h=state.habits.find(x=>x.id===d.habit);if(h)h.checked=h.checked===todayKey?null:todayKey;save()}
  else if(d.calendarDay){const k=d.calendarDay;state.markedDays=state.markedDays.includes(k)?state.markedDays.filter(x=>x!==k):[...state.markedDays,k];save();toast(state.markedDays.includes(k)?"Day marked as memorable.":"Day mark removed.")}
 });
+$("reflectionDate").addEventListener("change",loadDayReflection);
+$("reflectionMonth").addEventListener("change",loadMonthlyReflection);
+$("saveDayNote").addEventListener("click",()=>{const k=$("reflectionDate").value;if(!k){toast("Choose a date first.");return;}const category=$("dayCategory").value,note=$("dayNote").value.trim();if(!note){delete state.dayNotes[k];save();$("dayNoteStatus").textContent="Reflection cleared for "+k+".";toast("Reflection cleared.");return;}state.dayNotes[k]={category,note};if(!state.markedDays.includes(k))state.markedDays.push(k);save();$("dayNoteStatus").textContent="Saved for "+k+" · "+category;toast("Day reflection saved.");});
+$("saveMonthNote").addEventListener("click",()=>{const k=$("reflectionMonth").value;if(!k){toast("Choose a month first.");return;}const entry={wins:$("monthWins").value.trim(),learned:$("monthLearned").value.trim(),improve:$("monthImprove").value.trim()};if(!entry.wins&&!entry.learned&&!entry.improve){delete state.monthlyReflections[k];save();$("monthNoteStatus").textContent="Monthly reflection cleared.";toast("Monthly reflection cleared.");return;}state.monthlyReflections[k]=entry;save();$("monthNoteStatus").textContent="Saved reflection for "+k+".";toast("Monthly reflection saved.");});
 $("clearCompleted").addEventListener("click",()=>{let n=state.tasks.length;state.tasks=state.tasks.filter(x=>!x.done);save();toast(n===state.tasks.length?"No completed tasks to clear.":"Completed tasks cleared.")});
 $("menuToggle").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
 document.querySelectorAll(".nav-link").forEach(a=>a.addEventListener("click",()=>{$("sidebar").classList.remove("open");document.querySelectorAll(".nav-link").forEach(x=>x.classList.remove("active"));a.classList.add("active")}));
