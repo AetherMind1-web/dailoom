@@ -1,6 +1,6 @@
 const KEY="dailoom_v1", $=id=>document.getElementById(id), now=new Date(), dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"), todayKey=dateKey(now);
 let state;try{state=JSON.parse(localStorage.getItem(KEY))||{tasks:[],goals:[],habits:[],events:[],markedDays:[]}}catch{state={tasks:[],goals:[],habits:[],events:[],markedDays:[]}}
-state.markedDays=Array.isArray(state.markedDays)?state.markedDays:[];state.dayNotes=state.dayNotes&&typeof state.dayNotes==="object"?state.dayNotes:{};state.monthlyReflections=state.monthlyReflections&&typeof state.monthlyReflections==="object"?state.monthlyReflections:{};let toastTimer;const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+state.markedDays=Array.isArray(state.markedDays)?state.markedDays:[];state.dayNotes=state.dayNotes&&typeof state.dayNotes==="object"?state.dayNotes:{};state.monthlyReflections=state.monthlyReflections&&typeof state.monthlyReflections==="object"?state.monthlyReflections:{};state.activityLog=Array.isArray(state.activityLog)?state.activityLog:[];let toastTimer;const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render()};
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2100)}
@@ -29,7 +29,7 @@ function renderMemories(){
 }
 function renderActivityGraph(){
  const dates=Array.from({length:7},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6+i);return dateKey(d)});
- const values=dates.map(date=>({date,created:state.tasks.filter(t=>t.createdAt===date).length,done:state.tasks.filter(t=>t.doneAt===date).length,habits:state.habits.filter(h=>h.checked===date).length}));
+ const values=dates.map(date=>({date,created:state.activityLog.filter(a=>a.date===date&&a.type==="task-added").length,done:state.activityLog.filter(a=>a.date===date&&a.type==="task-done").length,habits:state.activityLog.filter(a=>a.date===date&&a.type==="habit-check").length}));
  const max=Math.max(1,...values.flatMap(v=>[v.created,v.done,v.habits]));
  $("activityGraph").innerHTML=values.map(v=>'<div class="activity-day"><div class="activity-bars"><span class="activity-bar created" style="height:'+Math.max(3,v.created/max*76)+'px" title="'+v.created+' tasks added"></span><span class="activity-bar completed" style="height:'+Math.max(3,v.done/max*76)+'px" title="'+v.done+' tasks completed"></span><span class="activity-bar habit" style="height:'+Math.max(3,v.habits/max*76)+'px" title="'+v.habits+' habit check-ins"></span></div><small>'+new Intl.DateTimeFormat(undefined,{weekday:"short"}).format(new Date(v.date+"T12:00:00"))+'</small><b>'+ (v.done+v.habits)+'</b></div>').join("");
  const completed=values.reduce((n,v)=>n+v.done,0),habits=values.reduce((n,v)=>n+v.habits,0),open=values.reduce((n,v)=>n+Math.max(0,v.created-v.done),0);
@@ -50,18 +50,18 @@ function render(){
  $("insightTasks").textContent=done+" tasks completed";$("insightGoals").textContent=state.goals.length+" "+(state.goals.length===1?"goal":"goals")+" in progress";$("insightHabits").textContent=state.habits.length+" habits created";renderMemories();renderActivityGraph();
 }
 $("today").textContent=dateLabel(now);$("taskDate").textContent=dateLabel(now);$("eventDate").min=todayKey;$("reflectionDate").value=todayKey;$("reflectionMonth").value=todayKey.slice(0,7);loadDayReflection();loadMonthlyReflection();
-$("taskForm").addEventListener("submit",e=>{e.preventDefault();let v=$("taskInput").value.trim();if(!v)return;state.tasks.unshift({id:uid(),text:v,done:false,createdAt:todayKey});$("taskInput").value="";save();toast("Task added to your day.")});
+$("taskForm").addEventListener("submit",e=>{e.preventDefault();let v=$("taskInput").value.trim();if(!v)return;state.tasks.unshift({id:uid(),text:v,done:false,createdAt:todayKey});state.activityLog.push({type:"task-added",date:todayKey});$("taskInput").value="";save();toast("Task added to your day.")});
 $("goalForm").addEventListener("submit",e=>{e.preventDefault();let v=$("goalInput").value.trim();if(!v)return;state.goals.push({id:uid(),text:v,progress:0});$("goalInput").value="";save();toast("A new goal begins.")});
 $("habitForm").addEventListener("submit",e=>{e.preventDefault();let v=$("habitInput").value.trim();if(!v)return;state.habits.push({id:uid(),text:v,checked:null});$("habitInput").value="";save();toast("Habit added. Start small.")});
 $("countdownForm").addEventListener("submit",e=>{e.preventDefault();let name=$("eventName").value.trim(),date=$("eventDate").value;if(!name||!date)return;state.events.push({id:uid(),name,date});$("eventName").value="";$("eventDate").value="";save();toast("Countdown created.")});
-document.addEventListener("change",e=>{if(e.target.matches("[data-task]")){let t=state.tasks.find(x=>x.id===e.target.dataset.task);if(t){t.done=e.target.checked;if(t.done)t.doneAt=todayKey;else delete t.doneAt;}save();if(t&&t.done)toast("Nice work. One step forward.")}});
+document.addEventListener("change",e=>{if(e.target.matches("[data-task]")){let t=state.tasks.find(x=>x.id===e.target.dataset.task);if(t){t.done=e.target.checked;if(t.done){t.doneAt=todayKey;state.activityLog.push({type:"task-done",date:todayKey});}else delete t.doneAt;}save();if(t&&t.done)toast("Nice work. One step forward.")}});
 document.addEventListener("click",e=>{let el=e.target.closest("button");if(!el)return;let d=el.dataset;
  if(d.delTask){state.tasks=state.tasks.filter(x=>x.id!==d.delTask);save()}
  else if(d.delGoal){state.goals=state.goals.filter(x=>x.id!==d.delGoal);save()}
  else if(d.delHabit){state.habits=state.habits.filter(x=>x.id!==d.delHabit);save()}
  else if(d.delEvent){state.events=state.events.filter(x=>x.id!==d.delEvent);save()}
  else if(d.progress){let g=state.goals.find(x=>x.id===d.progress);if(g)g.progress=Math.min(100,g.progress+10);save();if(g&&g.progress===100)toast("Goal milestone reached!")}
- else if(d.habit){let h=state.habits.find(x=>x.id===d.habit);if(h)h.checked=h.checked===todayKey?null:todayKey;save()}
+ else if(d.habit){let h=state.habits.find(x=>x.id===d.habit);if(h){const wasChecked=h.checked===todayKey;h.checked=wasChecked?null:todayKey;if(!wasChecked)state.activityLog.push({type:"habit-check",date:todayKey});}save()}
  else if(d.openMemory){$("reflectionDate").value=d.openMemory;loadDayReflection();$("dayNote").focus();toast("Memory opened.");}
  else if(d.calendarDay){const k=d.calendarDay;state.markedDays=state.markedDays.includes(k)?state.markedDays.filter(x=>x!==k):[...state.markedDays,k];save();toast(state.markedDays.includes(k)?"Day marked as memorable.":"Day mark removed.")}
 });
