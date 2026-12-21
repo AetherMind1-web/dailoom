@@ -58,7 +58,8 @@ function renderSchedule(){
  }).join(""):'<p class="empty">No activities planned for '+names[day]+'. Add one above or copy Monday’s routine.</p>';
  renderScheduleTimeline(items,day,date);
 }
-\nfunction render(){
+
+function render(){
  const done=state.tasks.filter(x=>x.done).length,checked=state.habits.filter(x=>x.checked===todayKey).length;
  $("completedStat").textContent=done;$("goalsStat").textContent=state.goals.length;$("habitsStat").textContent=checked;
  const yearStart=new Date(now.getFullYear(),0,1),day=Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-yearStart)/86400000)+1,days=new Date(now.getFullYear(),1,29).getMonth()===1?366:365,pct=Math.round(day/days*100);
