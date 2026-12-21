@@ -46,7 +46,8 @@ document.addEventListener("click",e=>{let el=e.target.closest("button");if(!el)r
  else if(d.delHabit){state.habits=state.habits.filter(x=>x.id!==d.delHabit);save()}
  else if(d.delEvent){state.events=state.events.filter(x=>x.id!==d.delEvent);save()}
  else if(d.progress){let g=state.goals.find(x=>x.id===d.progress);if(g)g.progress=Math.min(100,g.progress+10);save();if(g&&g.progress===100)toast("Goal milestone reached!")}
- else if(d.habit){let h=state.habits.find(x=>x.id===d.habit);if(h)h.checked=h.checked===todayKey?null:todayKey;save()}\n else if(d.calendarDay){const k=d.calendarDay;state.markedDays=state.markedDays.includes(k)?state.markedDays.filter(x=>x!==k):[...state.markedDays,k];save();toast(state.markedDays.includes(k)?"Day marked as memorable.":"Day mark removed.")}
+ else if(d.habit){let h=state.habits.find(x=>x.id===d.habit);if(h)h.checked=h.checked===todayKey?null:todayKey;save()}
+ else if(d.calendarDay){const k=d.calendarDay;state.markedDays=state.markedDays.includes(k)?state.markedDays.filter(x=>x!==k):[...state.markedDays,k];save();toast(state.markedDays.includes(k)?"Day marked as memorable.":"Day mark removed.")}
 });
 $("clearCompleted").addEventListener("click",()=>{let n=state.tasks.length;state.tasks=state.tasks.filter(x=>!x.done);save();toast(n===state.tasks.length?"No completed tasks to clear.":"Completed tasks cleared.")});
 $("menuToggle").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
