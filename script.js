@@ -138,9 +138,9 @@ function scheduleOverlap(a,b){
  const a0=scheduleMinutes(a.start),b0=scheduleMinutes(b.start),a1=scheduleMinutes(a.end)+(scheduleMinutes(a.end)<=a0?1440:0),b1=scheduleMinutes(b.end)+(scheduleMinutes(b.end)<=b0?1440:0);
  return (a0<b1&&a1>b0)||(a0+1440<b1&&a1+1440>b0)||(b0+1440<a1&&b1+1440>a0);
 }
+
 $("scheduleDay").value=String(now.getDay());
-addScheduleDraftRow("08:00","09:00");
-$("addScheduleRow").addEventListener("click",()=>addScheduleDraftRow());
+if(!$("scheduleDraftRows").children.length)addScheduleDraftRow("08:00","09:00");
 $("scheduleDraftRows").addEventListener("click",e=>{
  const btn=e.target.closest("[data-remove-draft]");if(!btn)return;
  if($("scheduleDraftRows").children.length===1){toast("Keep at least one activity row.");return;}
@@ -148,22 +148,29 @@ $("scheduleDraftRows").addEventListener("click",e=>{
  [...$("scheduleDraftRows").children].forEach((r,i)=>r.querySelector(".draft-number").textContent="ACTIVITY "+(i+1));
 });
 $("scheduleDay").addEventListener("change",renderSchedule);
+$("addScheduleRow").addEventListener("click",e=>{
+ e.preventDefault();e.stopPropagation();
+ addScheduleDraftRow();
+});
 $("scheduleForm").addEventListener("submit",e=>{
- e.preventDefault();const day=Number($("scheduleDay").value);
+ e.preventDefault();
+ const day=Number($("scheduleDay").value);
  const drafts=[...$("scheduleDraftRows").children].map(row=>({activity:row.querySelector('[data-draft="activity"]').value.trim(),start:row.querySelector('[data-draft="start"]').value,end:row.querySelector('[data-draft="end"]').value,category:row.querySelector('[data-draft="category"]').value}));
  if(!drafts.length||drafts.some(x=>!x.activity||!x.start||!x.end||x.start===x.end)){toast("Complete each activity and choose valid times.");return;}
  let overlap=false;
- for(let i=0;i<drafts.length;i++){if(state.schedule.some(x=>Number(x.day)===day&&scheduleOverlap(drafts[i],x)))overlap=true;for(let j=i+1;j<drafts.length;j++)if(scheduleOverlap(drafts[i],drafts[j]))overlap=true;}
+ for(let i=0;i<drafts.length;i++){if(state.schedule.some(x=>Number(x.day)===day&&scheduleOverlap(drafts[i],x)))overlap=true;for(let k=i+1;k<drafts.length;k++)if(scheduleOverlap(drafts[i],drafts[k]))overlap=true;}
  if(overlap&&!confirm("Some activities overlap in time. Save the full schedule anyway?"))return;
  drafts.forEach(x=>state.schedule.push({id:uid(),day,...x}));
- $("scheduleDraftRows").innerHTML="";addScheduleDraftRow("08:00","09:00");
+ $("scheduleDraftRows").innerHTML="";
+ addScheduleDraftRow(drafts[drafts.length-1].end,"");
  save();toast(drafts.length+" activities added to "+["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][day]+".");
 });
+
 
 function stopwatchElapsed(){const sw=state.stopwatch;return sw.elapsed+(sw.startedAt?Date.now()-sw.startedAt:0)}
 function formatStopwatch(ms){const total=Math.max(0,Math.floor(ms)),hund=Math.floor(total%1000/10),sec=Math.floor(total/1000)%60,min=Math.floor(total/60000)%60,hr=Math.floor(total/3600000);return String(hr).padStart(2,"0")+":"+String(min).padStart(2,"0")+":"+String(sec).padStart(2,"0")+"."+String(hund).padStart(2,"0")}
 function renderStopwatch(){
- const sw=state.stopwatch,running=!!sw.startedAt;
+ const sw=state.stopwatch,running=sw.startedAt!==null&&sw.startedAt!==undefined;
  $("stopwatchDisplay").textContent=formatStopwatch(stopwatchElapsed());
  $("stopwatchState").textContent=running?"STOPWATCH RUNNING":sw.elapsed>0?"PAUSED":"READY";
  $("stopwatchStart").textContent=running?"Ⅱ Pause":"▶ Start";
@@ -173,25 +180,24 @@ function renderStopwatch(){
  $("stopwatchSessions").innerHTML=sw.sessions.length?sw.sessions.slice(0,8).map(x=>'<div class="stopwatch-session"><span>'+esc(x.date)+'</span><b>'+formatStopwatch(x.duration)+'</b></div>').join(""):'<p class="empty">Paused sessions will be saved here.</p>';
  $("stopwatchSessionCount").textContent=sw.sessions.length+" "+(sw.sessions.length===1?"session":"sessions");
 }
-$("stopwatchStart").addEventListener("click",()=>{
+$("stopwatchStart").addEventListener("click",e=>{
+ e.preventDefault();
  const sw=state.stopwatch;
- if(sw.startedAt){
+ if(sw.startedAt!==null&&sw.startedAt!==undefined){
   sw.elapsed=stopwatchElapsed();sw.startedAt=null;
   if(sw.elapsed>0){sw.sessions.unshift({date:todayKey,duration:sw.elapsed});sw.sessions=sw.sessions.slice(0,30);state.activityLog.push({type:"stopwatch-session",date:todayKey,durationMs:sw.elapsed});}
   save();toast("Stopwatch paused and session saved.");
- }else{sw.startedAt=Date.now();save();toast("Stopwatch started.");}
+ }else{sw.startedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(state));toast("Stopwatch started.");}
  renderStopwatch();
 });
-$("stopwatchLap").addEventListener("click",()=>{
- const sw=state.stopwatch;if(!sw.startedAt)return;
+$("stopwatchLap").addEventListener("click",e=>{
+ e.preventDefault();const sw=state.stopwatch;if(sw.startedAt===null||sw.startedAt===undefined)return;
  const total=stopwatchElapsed(),previous=sw.laps.length?sw.laps[sw.laps.length-1].total:0;
  sw.laps.push({total,split:total-previous});localStorage.setItem(KEY,JSON.stringify(state));renderStopwatch();
 });
-$("stopwatchReset").addEventListener("click",()=>{
- const sw=state.stopwatch;if(!confirm("Reset the stopwatch and clear its lap times? Saved sessions will remain."))return;
- sw.elapsed=0;sw.startedAt=null;sw.laps=[];save();renderStopwatch();toast("Stopwatch reset.");
+$("stopwatchReset").addEventListener("click",e=>{
+ e.preventDefault();const sw=state.stopwatch;if(!confirm("Reset the stopwatch and clear its lap times? Saved sessions will remain."))return;
+ sw.elapsed=0;sw.startedAt=null;sw.laps=[];localStorage.setItem(KEY,JSON.stringify(state));renderStopwatch();toast("Stopwatch reset.");
 });
-renderStopwatch();
-setInterval(()=>{if(state.stopwatch.startedAt)renderStopwatch()},50);
 
 render();
