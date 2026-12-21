@@ -20,3 +20,25 @@
 
 .activity-bar.scheduled{background:#a78bfa}
 .key-schedule{background:#a78bfa}
+
+/* My Schedule — simplified timetable builder */
+.schedule-panel{overflow:hidden}.schedule-intro{font-size:11px;line-height:1.6;color:#91a5b9;margin:-5px 0 16px;max-width:620px}
+.schedule-day-row{align-items:center;background:#0e1a2b;border:1px solid #263b52;border-radius:11px;padding:11px 12px;margin-bottom:14px}
+.schedule-day-row label{font-size:10px;gap:6px;flex:1;max-width:190px}.schedule-day-row select{font-size:12px;padding:9px 11px}
+.schedule-form{padding:13px;background:#0d1929;border:1px solid #263b52;border-radius:12px;gap:11px}
+.schedule-builder-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid #263b52}
+.schedule-builder-head strong,.schedule-builder-head span{display:block}.schedule-builder-head strong{font:700 12px Manrope}.schedule-builder-head div span{font-size:9px;color:#8296ad;margin-top:3px}.builder-tag{font-size:8px;letter-spacing:.8px;color:var(--teal);background:#15343b;padding:6px 8px;border-radius:20px;white-space:nowrap}
+.schedule-draft-rows{display:grid;gap:9px}.schedule-draft-row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:11px;background:#14243a;border:1px solid #2a4059;border-radius:10px}
+.draft-row-top{display:flex;justify-content:space-between;align-items:center}.draft-number{font-size:8px;letter-spacing:1px;color:var(--teal);font-weight:700}.draft-remove{border:0;background:#382630;color:#ffb7c0;border-radius:6px;width:25px;height:25px;font-size:17px;line-height:1;cursor:pointer}
+.schedule-draft-row label{display:grid;gap:5px;color:#9aafc2;font-size:9px}.schedule-draft-row input,.schedule-draft-row select{width:100%;min-width:0;background:#0b1727;border:1px solid #30465e;border-radius:8px;padding:10px;color:var(--text);font:11px "DM Sans";color-scheme:dark}
+.draft-time-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.schedule-builder-actions{display:grid;grid-template-columns:1fr;gap:8px}
+.add-slot-btn{background:#142d3b;border:1px dashed #397b7b;color:var(--teal);border-radius:9px;padding:10px;font:600 10px "DM Sans";cursor:pointer}.save-schedule-btn{width:100%;padding:12px}
+.schedule-list-head{margin:19px 0 9px;align-items:center}.schedule-list-head h3{font-size:13px}.schedule-list-head p{font-size:9px;color:#8296ad;margin:4px 0 0}.schedule-list-head>span{background:#15343b;color:var(--teal);padding:6px 9px;border-radius:20px;font-size:9px}
+.schedule-list{gap:9px;position:relative}.schedule-item{grid-template-columns:66px minmax(0,1fr);gap:10px;padding:0;background:transparent;border:0;align-items:stretch}
+.schedule-time{border:0;border-right:1px solid #2d455c;padding:12px 7px 12px 0;gap:4px;text-align:right}.schedule-time b{font-size:10px}.schedule-time span{font-size:9px}
+.schedule-card{background:#102238;border:1px solid #293f57;border-left:3px solid var(--teal);border-radius:9px;padding:10px;min-width:0}
+.schedule-detail{gap:5px}.schedule-detail strong{font-size:11px}.schedule-category{display:inline-flex;width:max-content;background:#173b43;padding:4px 7px;border-radius:20px;font-size:8px}
+.schedule-status{font-size:9px}.schedule-actions{margin-top:8px;gap:6px}.schedule-actions .check{font-size:9px;padding:6px 8px}.schedule-actions .delete{width:26px;height:25px;border:1px solid #30445b;border-radius:6px;font-size:13px}
+.schedule-done .schedule-card{border-left-color:#48d4c2;background:#102c30}.schedule-skipped .schedule-card{border-left-color:#d8a65c;opacity:.8}
+@media(min-width:560px){.schedule-draft-row{grid-template-columns:1.3fr 1fr 1fr;align-items:end}.draft-row-top{grid-column:1/-1}.draft-activity-label{grid-column:1/-1}.schedule-builder-actions{grid-template-columns:1fr 1fr}.schedule-draft-row>label:last-child{grid-column:1/-1}}
+@media(max-width:390px){.schedule-day-row{align-items:center;flex-direction:row}.schedule-day-row label{max-width:145px}.schedule-day-row .link-btn{font-size:9px}.schedule-item{grid-template-columns:55px minmax(0,1fr)}}
