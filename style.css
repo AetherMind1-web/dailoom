@@ -116,3 +116,5 @@
 .backup-import:focus-within{outline:2px solid #16a6a1;outline-offset:3px}
 .backup-status{display:block;margin-top:12px;color:var(--muted,#9aaabd);line-height:1.5}
 @media(max-width:480px){.backup-actions{flex-direction:column;align-items:stretch}.backup-actions button,.backup-import{width:100%;box-sizing:border-box}}
+
+.footer-contact{display:flex;align-items:center;gap:12px}.footer-contact a{color:var(--teal);text-decoration:none;font-size:10px;letter-spacing:.3px}.footer-contact a:hover{text-decoration:underline}@media(max-width:720px){.footer-contact{order:3;width:100%;padding:3px 0}.footer-contact a{font-size:10px}}
