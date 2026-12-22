@@ -59,6 +59,27 @@ function renderSchedule(){
  renderScheduleTimeline(items,day,date);
 }
 
+function renderDayDashboard(){
+ const hour=now.getHours(),greeting=hour<12?"Good morning.":hour<17?"Good afternoon.":"Good evening.";
+ $("dayGreeting").textContent=greeting;
+ $("dayOverviewDate").textContent=dateLabel(now);
+ const total=state.tasks.length,done=state.tasks.filter(x=>x.done).length,pct=total?Math.round(done/total*100):0;
+ $("dayTaskProgress").textContent=pct+"%";$("dayTaskBar").style.width=pct+"%";$("dayTaskMeta").textContent=done+" of "+total+" tasks completed";
+ const day=now.getDay(),minutes=hour*60+now.getMinutes(),date=scheduleDateForDay(day);
+ const upcoming=state.schedule.filter(x=>Number(x.day)===day).map(x=>({...x,startMin:scheduleMinutes(x.start),endMin:scheduleMinutes(x.end)})).filter(x=>(state.scheduleLog[date+"_"+x.id]||"")===""&&x.endMin>minutes).sort((a,b)=>a.startMin-b.startMin)[0];
+ if(upcoming){
+  $("dayNextActivity").textContent=upcoming.startMin<=minutes?upcoming.activity:upcoming.activity;
+  $("dayNextTime").textContent=(upcoming.startMin<=minutes?"Now · ":"At ")+upcoming.start+"–"+upcoming.end;
+ }else{
+  $("dayNextActivity").textContent="Nothing scheduled";$("dayNextTime").textContent=state.schedule.some(x=>Number(x.day)===day)?"Today's routine is complete":"Add activities to your timetable";
+ }
+ const habitsTotal=state.habits.length,habitsDone=state.habits.filter(x=>x.checked===todayKey).length;
+ $("dayHabitProgress").textContent=habitsDone+" / "+habitsTotal;
+ $("dayHabitMeta").textContent=habitsTotal?(habitsTotal===habitsDone?"All habits checked in":"Keep building your rhythm"):"Create your first daily habit";
+ $("dayGoalProgress").textContent=state.goals.length;
+ const completedGoals=state.goals.filter(x=>Number(x.progress)>=100).length;
+ $("dayGoalMeta").textContent=state.goals.length?completedGoals+" completed · "+(state.goals.length-completedGoals)+" in progress":"Add a goal to guide your day";
+}
 function render(){
  const done=state.tasks.filter(x=>x.done).length,checked=state.habits.filter(x=>x.checked===todayKey).length;
  $("completedStat").textContent=done;$("goalsStat").textContent=state.goals.length;$("habitsStat").textContent=checked;
@@ -69,7 +90,7 @@ function render(){
  $("goalList").innerHTML=state.goals.length?state.goals.map(x=>'<div class="goal"><div class="goal-title">'+esc(x.text)+'</div><div class="bar"><span style="width:'+x.progress+'%"></span></div><div class="goal-meta"><span>In progress</span><span>'+x.progress+'%</span></div><div class="goal-actions"><button data-progress="'+x.id+'">＋ 10%</button><button data-del-goal="'+x.id+'">Remove</button></div></div>').join(""):'<p class="empty">Your next chapter starts with a goal.</p>';
  $("habitList").innerHTML=state.habits.length?state.habits.map(x=>'<div class="habit"><strong>'+esc(x.text)+'</strong><span><button class="check '+(x.checked===todayKey?"checked":"")+'" data-habit="'+x.id+'">'+(x.checked===todayKey?"✓ Done":"Check in")+'</button><button class="delete" data-del-habit="'+x.id+'">×</button></span></div>').join(""):'<p class="empty">Consistency begins with one small action.</p>';
  $("countdownList").innerHTML=state.events.length?state.events.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>{const n=Math.ceil((new Date(x.date+"T00:00:00")-new Date(todayKey+"T00:00:00"))/86400000);return '<div class="countdown"><div><strong>'+esc(x.name)+'</strong><small>'+dateLabel(new Date(x.date+"T00:00:00"))+'</small></div><span class="count-days">'+(n>0?n+" days":n===0?"Today":Math.abs(n)+" days ago")+'</span><button class="delete" data-del-event="'+x.id+'">×</button></div>'}).join(""):'<p class="empty">Add a date worth looking forward to.</p>';
- $("insightTasks").textContent=done+" tasks completed";$("insightGoals").textContent=state.goals.length+" "+(state.goals.length===1?"goal":"goals")+" in progress";$("insightHabits").textContent=state.habits.length+" habits created";renderMemories();renderActivityGraph();renderSchedule();
+ $("insightTasks").textContent=done+" tasks completed";$("insightGoals").textContent=state.goals.length+" "+(state.goals.length===1?"goal":"goals")+" in progress";$("insightHabits").textContent=state.habits.length+" habits created";renderMemories();renderActivityGraph();renderSchedule();renderDayDashboard();
 }
 $("today").textContent=dateLabel(now);$("taskDate").textContent=dateLabel(now);$("eventDate").min=todayKey;$("reflectionDate").value=todayKey;$("reflectionMonth").value=todayKey.slice(0,7);loadDayReflection();loadMonthlyReflection();
 $("taskForm").addEventListener("submit",e=>{e.preventDefault();let v=$("taskInput").value.trim();if(!v)return;state.tasks.unshift({id:uid(),text:v,done:false,createdAt:todayKey});state.activityLog.push({type:"task-added",date:todayKey});$("taskInput").value="";save();toast("Task added to your day.")});
