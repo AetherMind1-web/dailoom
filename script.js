@@ -287,47 +287,57 @@ initWelcome();renderStopwatch();
  }finally{e.target.value="";}
 }
 
-/* Feature dashboard: open one workspace at a time without long-page scrolling */
+/* Feature dashboard navigation */
 (function initFeatureDashboard(){
- const dashboard=$("featureDashboard"),firstPanel=$("my-day"),grid=firstPanel&&firstPanel.parentElement;
- if(!dashboard||!grid)return;
- const panels=[...grid.querySelectorAll(":scope > .panel")].filter(p=>p.id!=="privacy");
+ const dashboard=$("featureDashboard");
+ const grid=document.querySelector(".grid");
+ const panelIds=["my-day","my-goals","my-habits","my-schedule","my-stopwatch","my-time","my-growth","my-insights"];
+ const panels=panelIds.map(id=>$(id)).filter(Boolean);
+ if(!dashboard||!grid||!panels.length)return;
  function showDashboard(){
-  grid.classList.add("dashboard-hidden");grid.classList.remove("single-view");
   panels.forEach(p=>p.classList.remove("active-panel"));
+  grid.classList.add("dashboard-hidden");
+  grid.classList.remove("single-view");
   dashboard.hidden=false;
   document.querySelectorAll(".nav-link").forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#top"));
-  const crumb=document.querySelector(".crumb");if(crumb)crumb.innerHTML="Workspace <i>/</i> <b>Dashboard</b>";
-  $("sidebar").classList.remove("open");
+  const crumb=document.querySelector(".crumb");
+  if(crumb)crumb.innerHTML="Workspace <i>/</i> <b>Dashboard</b>";
+  $("sidebar")?.classList.remove("open");
   window.scrollTo({top:0,behavior:"smooth"});
  }
  function openPanel(id){
-  const panel=$(id);if(!panel||!panels.includes(panel))return;
-  dashboard.hidden=true;grid.classList.remove("dashboard-hidden");grid.classList.add("single-view");
+  const panel=$(id);
+  if(!panel||!panels.includes(panel))return;
+  dashboard.hidden=true;
+  grid.classList.remove("dashboard-hidden");
+  grid.classList.add("single-view");
   panels.forEach(p=>p.classList.toggle("active-panel",p===panel));
-  const back=panel.querySelector(".back-dashboard");
-  if(!back){
-   const b=document.createElement("button");b.type="button";b.className="back-dashboard";b.textContent="← All features";
+  if(!panel.querySelector(".back-dashboard")){
+   const b=document.createElement("button");
+   b.type="button";b.className="back-dashboard";b.textContent="← All features";
    b.addEventListener("click",showDashboard);
    panel.insertBefore(b,panel.firstChild);
   }
   document.querySelectorAll(".nav-link").forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+id));
-  const crumb=document.querySelector(".crumb");if(crumb)crumb.innerHTML='Workspace <i>/</i> <b>'+panel.querySelector("h2").textContent+'</b>';
-  $("sidebar").classList.remove("open");
+  const heading=panel.querySelector("h2");
+  const crumb=document.querySelector(".crumb");
+  if(crumb)crumb.innerHTML="Workspace <i>/</i> <b>"+(heading?heading.textContent:"Workspace")+"</b>";
+  $("sidebar")?.classList.remove("open");
   window.scrollTo({top:0,behavior:"smooth"});
  }
  document.addEventListener("click",e=>{
   const tile=e.target.closest("[data-open-panel]");
-  if(tile){openPanel(tile.dataset.openPanel);return;}
+  if(tile){e.preventDefault();openPanel(tile.getAttribute("data-open-panel"));return;}
   const link=e.target.closest(".nav-link");
   if(link){
-   const id=link.getAttribute("href").slice(1);
+   const id=(link.getAttribute("href")||"").slice(1);
    if(id==="top"){e.preventDefault();showDashboard();return;}
    if(panels.some(p=>p.id===id)){e.preventDefault();openPanel(id);return;}
   }
   const internal=e.target.closest('a[href^="#my-"]');
-  if(internal&&panels.some(p=>p.id===internal.getAttribute("href").slice(1))){
-   e.preventDefault();openPanel(internal.getAttribute("href").slice(1));
+  if(internal){
+   const id=internal.getAttribute("href").slice(1);
+   if(panels.some(p=>p.id===id)){e.preventDefault();openPanel(id);}
   }
  });
  showDashboard();
