@@ -137,3 +137,17 @@
 .welcome-start{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:12px}
 .welcome-skip{display:block;margin:12px auto 0;padding:8px 14px;border:0;background:none;color:#9aafc1;font:600 11px "DM Sans";cursor:pointer}
 @media(max-width:420px){.welcome-card{padding:22px 18px;border-radius:18px}.welcome-brand{margin-bottom:22px}}
+
+
+/* Visible Explore and Contact links */
+.hero-explore{display:inline-flex;align-items:center;gap:12px;margin-top:13px;padding:10px 15px;border:1px solid #397b7b;border-radius:9px;background:#142f3b;color:var(--teal);font-size:11px;font-weight:700;text-decoration:none;transition:background .2s,border-color .2s}
+.hero-explore:hover{background:#1a4149;border-color:var(--teal)}
+.hero-explore span{font-size:15px}
+footer{align-items:flex-start;flex-wrap:wrap;gap:20px}
+.footer-brand,.footer-contact,.footer-legal{display:grid;gap:7px}
+.footer-brand>span,.footer-legal>span{font-size:9px;color:#8296ad;letter-spacing:.5px}
+.footer-contact strong{font-size:9px;letter-spacing:1.2px;color:#9fb4c7}
+.footer-contact a{font-size:10px;overflow-wrap:anywhere}
+.footer-legal{margin-left:auto;text-align:right}
+.footer-legal>a{color:#9fb4c7;text-decoration:none;font-size:10px}
+@media(max-width:720px){footer{display:grid;grid-template-columns:1fr 1fr;gap:17px}.footer-contact{order:initial;width:auto;padding:0}.footer-legal{margin-left:0;text-align:left;grid-column:1/-1}.footer-contact a{font-size:9px}}
