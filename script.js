@@ -289,7 +289,7 @@ initWelcome();renderStopwatch();
 
 /* Feature dashboard: open one workspace at a time without long-page scrolling */
 (function initFeatureDashboard(){
- const dashboard=$("featureDashboard"),grid=document.querySelector(".grid");
+ const dashboard=$("featureDashboard"),firstPanel=$("my-day"),grid=firstPanel&&firstPanel.parentElement;
  if(!dashboard||!grid)return;
  const panels=[...grid.querySelectorAll(":scope > .panel")].filter(p=>p.id!=="privacy");
  function showDashboard(){
