@@ -149,6 +149,13 @@ $("deleteMonthNote").addEventListener("click",()=>{const k=$("reflectionMonth").
 $("clearCompleted").addEventListener("click",()=>{let n=state.tasks.length;state.tasks=state.tasks.filter(x=>!x.done);save();toast(n===state.tasks.length?"No completed tasks to clear.":"Completed tasks cleared.")});
 $("menuToggle").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
 document.querySelectorAll(".nav-link").forEach(a=>a.addEventListener("click",()=>{$("sidebar").classList.remove("open");document.querySelectorAll(".nav-link").forEach(x=>x.classList.remove("active"));a.classList.add("active")}));
+const privacyLink=document.querySelector('footer a[href="#privacy"]');
+const privacyPanel=$("privacy");
+if(privacyLink&&privacyPanel){
+ privacyLink.addEventListener("click",event=>{event.preventDefault();privacyPanel.hidden=false;privacyPanel.setAttribute("aria-hidden","false");privacyPanel.scrollIntoView({behavior:"smooth",block:"start"});});
+ $("closePrivacy").addEventListener("click",()=>{privacyPanel.hidden=true;privacyPanel.setAttribute("aria-hidden","true");});
+}
+
 
 function addScheduleDraftRow(startTime,endTime){
  const rows=$("scheduleDraftRows"),row=document.createElement("div");
