@@ -285,8 +285,8 @@ initWelcome();renderStopwatch();
   $("backupStatus").textContent=err.message||"Could not restore this backup.";
   toast(err.message||"Backup restore failed.");
  }finally{e.target.value="";}
-});
-\n
+}
+
 /* Feature dashboard: open one workspace at a time without long-page scrolling */
 (function initFeatureDashboard(){
  const dashboard=$("featureDashboard"),grid=document.querySelector(".grid");
