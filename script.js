@@ -228,3 +228,39 @@ $("stopwatchReset").addEventListener("click",e=>{
 renderStopwatch();
 setInterval(()=>{if(state.stopwatch.startedAt!==null&&state.stopwatch.startedAt!==undefined)renderStopwatch()},50);
 render();
+function downloadDailoomBackup(){
+ const backup={app:"DAILOOM",formatVersion:1,exportedAt:new Date().toISOString(),data:state};
+ const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="dailoom-backup-"+todayKey+".json";
+ document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ $("backupStatus").textContent="Backup exported. Keep the JSON file somewhere safe.";
+ toast("Your DAILOOM backup is ready.");
+}
+function validBackupData(data){
+ return !!data&&typeof data==="object"&&!Array.isArray(data)&&
+ ["tasks","goals","habits","events","markedDays","dayNotes","monthlyReflections","activityLog","schedule","scheduleLog","stopwatch"].every(k=>Object.prototype.hasOwnProperty.call(data,k))&&
+ Array.isArray(data.tasks)&&Array.isArray(data.goals)&&Array.isArray(data.habits)&&Array.isArray(data.events)&&Array.isArray(data.markedDays)&&
+ Array.isArray(data.activityLog)&&Array.isArray(data.schedule)&&data.dayNotes&&typeof data.dayNotes==="object"&&!Array.isArray(data.dayNotes)&&
+ data.monthlyReflections&&typeof data.monthlyReflections==="object"&&!Array.isArray(data.monthlyReflections)&&
+ data.scheduleLog&&typeof data.scheduleLog==="object"&&!Array.isArray(data.scheduleLog)&&
+ data.stopwatch&&typeof data.stopwatch==="object"&&Array.isArray(data.stopwatch.laps)&&Array.isArray(data.stopwatch.sessions)&&
+ Number.isFinite(Number(data.stopwatch.elapsed))&&(data.stopwatch.startedAt===null||data.stopwatch.startedAt===undefined);
+}
+$("exportBackup").addEventListener("click",downloadDailoomBackup);
+$("importBackup").addEventListener("change",async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ try{
+  if(file.size>5*1024*1024)throw new Error("That backup file is too large.");
+  const parsed=JSON.parse(await file.text()),data=parsed&&parsed.app==="DAILOOM"&&parsed.formatVersion===1?parsed.data:null;
+  if(!validBackupData(data))throw new Error("This doesn't look like a valid DAILOOM backup.");
+  if(!confirm("Restore this backup? Your current DAILOOM data on this device will be replaced. Export a backup first if you want to keep it."))return;
+  state={...data,stopwatch:{...data.stopwatch,startedAt:null}};
+  localStorage.setItem(KEY,JSON.stringify(state));render();renderStopwatch();
+  $("backupStatus").textContent="Backup restored successfully.";
+  toast("Your DAILOOM backup has been restored.");
+ }catch(err){
+  $("backupStatus").textContent=err.message||"Could not restore this backup.";
+  toast(err.message||"Backup restore failed.");
+ }finally{e.target.value="";}
+});
