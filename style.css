@@ -118,3 +118,22 @@
 @media(max-width:480px){.backup-actions{flex-direction:column;align-items:stretch}.backup-actions button,.backup-import{width:100%;box-sizing:border-box}}
 
 .footer-contact{display:flex;align-items:center;gap:12px}.footer-contact a{color:var(--teal);text-decoration:none;font-size:10px;letter-spacing:.3px}.footer-contact a:hover{text-decoration:underline}@media(max-width:720px){.footer-contact{order:3;width:100%;padding:3px 0}.footer-contact a{font-size:10px}}
+
+/* First-visit welcome experience */
+.welcome-overlay[hidden]{display:none!important}
+.welcome-overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:rgba(4,11,21,.88);backdrop-filter:blur(10px);overflow-y:auto}
+.welcome-card{width:min(100%,510px);max-height:calc(100vh - 36px);overflow-y:auto;padding:clamp(22px,5vw,38px);border:1px solid #2b5260;border-radius:22px;background:linear-gradient(155deg,#172d42,#101d30 68%);box-shadow:0 25px 90px #0008}
+.welcome-brand{display:flex;align-items:center;gap:10px;margin-bottom:28px;font:800 14px Manrope;letter-spacing:2px}
+.welcome-brand .brand-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--teal);color:#09252d;font-size:22px;letter-spacing:0}
+.welcome-card>.overline{color:var(--teal);margin:0 0 10px}
+.welcome-card h2{font:800 clamp(25px,6vw,34px)/1.2 Manrope;letter-spacing:-.8px;margin:0 0 12px}
+.welcome-card h2 em{font-style:normal;color:var(--teal)}
+.welcome-lead{color:#a9bacb;font-size:13px;line-height:1.65;margin:0 0 22px}
+.welcome-features{display:grid;gap:12px;margin:0 0 20px}
+.welcome-features>div{display:flex;align-items:center;gap:13px;padding:12px;border:1px solid #294257;border-radius:12px;background:#102338}
+.welcome-features>div>span{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border-radius:10px;background:#1b3b49;color:var(--teal);font-size:19px}
+.welcome-features p{margin:0}.welcome-features b,.welcome-features small{display:block}.welcome-features b{font-size:12px}.welcome-features small{margin-top:3px;color:#91a5b8;font-size:10px;line-height:1.45}
+.welcome-privacy{color:#8299ad;font-size:10px;line-height:1.55;margin:0 0 18px}
+.welcome-start{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:12px}
+.welcome-skip{display:block;margin:12px auto 0;padding:8px 14px;border:0;background:none;color:#9aafc1;font:600 11px "DM Sans";cursor:pointer}
+@media(max-width:420px){.welcome-card{padding:22px 18px;border-radius:18px}.welcome-brand{margin-bottom:22px}}
