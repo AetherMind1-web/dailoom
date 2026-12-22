@@ -286,3 +286,49 @@ initWelcome();renderStopwatch();
   toast(err.message||"Backup restore failed.");
  }finally{e.target.value="";}
 });
+\n
+/* Feature dashboard: open one workspace at a time without long-page scrolling */
+(function initFeatureDashboard(){
+ const dashboard=$("featureDashboard"),grid=document.querySelector(".grid");
+ if(!dashboard||!grid)return;
+ const panels=[...grid.querySelectorAll(":scope > .panel")].filter(p=>p.id!=="privacy");
+ function showDashboard(){
+  grid.classList.add("dashboard-hidden");grid.classList.remove("single-view");
+  panels.forEach(p=>p.classList.remove("active-panel"));
+  dashboard.hidden=false;
+  document.querySelectorAll(".nav-link").forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#top"));
+  const crumb=document.querySelector(".crumb");if(crumb)crumb.innerHTML="Workspace <i>/</i> <b>Dashboard</b>";
+  $("sidebar").classList.remove("open");
+  window.scrollTo({top:0,behavior:"smooth"});
+ }
+ function openPanel(id){
+  const panel=$(id);if(!panel||!panels.includes(panel))return;
+  dashboard.hidden=true;grid.classList.remove("dashboard-hidden");grid.classList.add("single-view");
+  panels.forEach(p=>p.classList.toggle("active-panel",p===panel));
+  const back=panel.querySelector(".back-dashboard");
+  if(!back){
+   const b=document.createElement("button");b.type="button";b.className="back-dashboard";b.textContent="← All features";
+   b.addEventListener("click",showDashboard);
+   panel.insertBefore(b,panel.firstChild);
+  }
+  document.querySelectorAll(".nav-link").forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+id));
+  const crumb=document.querySelector(".crumb");if(crumb)crumb.innerHTML='Workspace <i>/</i> <b>'+panel.querySelector("h2").textContent+'</b>';
+  $("sidebar").classList.remove("open");
+  window.scrollTo({top:0,behavior:"smooth"});
+ }
+ document.addEventListener("click",e=>{
+  const tile=e.target.closest("[data-open-panel]");
+  if(tile){openPanel(tile.dataset.openPanel);return;}
+  const link=e.target.closest(".nav-link");
+  if(link){
+   const id=link.getAttribute("href").slice(1);
+   if(id==="top"){e.preventDefault();showDashboard();return;}
+   if(panels.some(p=>p.id===id)){e.preventDefault();openPanel(id);return;}
+  }
+  const internal=e.target.closest('a[href^="#my-"]');
+  if(internal&&panels.some(p=>p.id===internal.getAttribute("href").slice(1))){
+   e.preventDefault();openPanel(internal.getAttribute("href").slice(1));
+  }
+ });
+ showDashboard();
+})();
