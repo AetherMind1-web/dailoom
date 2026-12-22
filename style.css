@@ -106,3 +106,13 @@
 @media(max-width:480px){.day-command{padding:12px}.day-command-grid{gap:7px}.day-metric{padding:10px}.day-metric>strong{font-size:16px}.day-command-top strong{font-size:15px}}
 
 .day-overall{display:flex;align-items:center;gap:18px;margin:0 0 10px;padding:11px 13px;border:1px solid #2a4557;border-radius:10px;background:#0e1d2e}.day-overall>div:first-child{min-width:76px}.day-overall strong{display:block;margin-top:4px;font:700 20px Manrope;color:#edf4fb}.day-overall-detail{flex:1;min-width:0}.day-overall-detail .day-progress-track{margin:0 0 7px;height:6px}.day-overall-detail small{font-size:9px;color:#91a5b8;line-height:1.4}.day-command-top>div{display:flex;flex-direction:column;align-items:flex-start;gap:5px}.day-command-top strong{display:block;line-height:1.3}.day-command-top small{display:block;margin-top:1px}.day-metric>strong{line-height:1.3}.day-metric>small{margin-top:3px}.day-metric>a{display:block;margin-top:10px}@media(max-width:480px){.day-overall{gap:12px;padding:10px}.day-overall>div:first-child{min-width:64px}.day-overall strong{font-size:18px}}
+
+/* Data backup and restore */
+.backup-panel{margin-top:4px;padding:18px;border:1px solid rgba(112,190,190,.18);border-radius:16px;background:rgba(18,42,58,.32)}
+.backup-panel h3{margin:0 0 6px}.backup-panel>p{margin:0 0 15px;color:var(--muted,#9aaabd);font-size:.88rem;line-height:1.55}
+.backup-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.backup-import{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border:1px solid rgba(112,190,190,.28);border-radius:10px;color:var(--text,#eef4f7);font-weight:700;font-size:.88rem;cursor:pointer}
+.backup-import input{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}
+.backup-import:focus-within{outline:2px solid #16a6a1;outline-offset:3px}
+.backup-status{display:block;margin-top:12px;color:var(--muted,#9aaabd);line-height:1.5}
+@media(max-width:480px){.backup-actions{flex-direction:column;align-items:stretch}.backup-actions button,.backup-import{width:100%;box-sizing:border-box}}
