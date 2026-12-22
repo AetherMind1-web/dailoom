@@ -229,7 +229,7 @@ renderStopwatch();
 setInterval(()=>{if(state.stopwatch.startedAt!==null&&state.stopwatch.startedAt!==undefined)renderStopwatch()},50);
 render();
 function downloadDailoomBackup(){
- const backup={app:"DAILOOM",formatVersion:1,exportedAt:new Date().toISOString(),data:state};
+ const snapshot=JSON.parse(JSON.stringify(state));if(snapshot.stopwatch.startedAt!==null&&snapshot.stopwatch.startedAt!==undefined){snapshot.stopwatch.elapsed=stopwatchElapsed();snapshot.stopwatch.startedAt=null;}const backup={app:"DAILOOM",formatVersion:1,exportedAt:new Date().toISOString(),data:snapshot};
  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="dailoom-backup-"+todayKey+".json";
