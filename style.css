@@ -151,3 +151,57 @@ footer{align-items:flex-start;flex-wrap:wrap;gap:20px}
 .footer-legal{margin-left:auto;text-align:right}
 .footer-legal>a{color:#9fb4c7;text-decoration:none;font-size:10px}
 @media(max-width:720px){footer{display:grid;grid-template-columns:1fr 1fr;gap:17px}.footer-contact{order:initial;width:auto;padding:0}.footer-legal{margin-left:0;text-align:left;grid-column:1/-1}.footer-contact a{font-size:9px}}
+
+/* DAILOOM accessible dashboard navigation and larger type */
+body{font-size:16px}
+.nav-caption,.overline{font-size:11px}
+.nav-link{font-size:15px;padding:13px}
+.nav-link span{font-size:14px}
+.crumb,.today{font-size:13px}
+.subcopy{font-size:15px;line-height:1.6}
+.stat div{font-size:13px}.stat strong{font-size:29px}.stat small{font-size:12px}
+.panel h2{font-size:23px}.panel h3{font-size:15px}
+.add-row input,.stack input,.count-form input{font-size:14px;padding:13px}
+.primary,.secondary,.square{font-size:13px}
+.list-meta{font-size:12px}.task-text{font-size:14px}.empty{font-size:13px}
+.goal-title,.habit strong,.countdown strong{font-size:14px}
+.hint,.growth p,.insight small{font-size:12px}
+.day-eyebrow,.day-metric-label{font-size:10px}
+.day-command-top strong{font-size:19px}.day-command-top small{font-size:12px}
+.day-metric>strong{font-size:21px}.day-metric>small{font-size:11px}.day-metric>a{font-size:11px}
+.feature-dashboard{margin:0 0 20px;padding:20px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#12283b,#101e30)}
+.feature-dashboard-head h2{font:700 22px Manrope;margin:0 0 6px}
+.feature-dashboard-head p:last-child{font-size:14px;color:var(--muted);margin:0 0 17px;line-height:1.5}
+.feature-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.feature-tile{position:relative;display:grid;justify-items:start;gap:8px;min-height:126px;padding:15px;text-align:left;border:1px solid #2b455c;border-radius:13px;background:#0e1d2e;color:var(--text);cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
+.feature-tile:hover{transform:translateY(-2px);border-color:var(--teal);background:#142c3d}
+.tile-icon{display:grid;place-items:center;width:37px;height:37px;border-radius:11px;background:#173b45;color:var(--teal);font-size:20px}
+.feature-tile strong{font:700 15px Manrope}
+.feature-tile small{font-size:12px;color:#9aafc2;line-height:1.35}
+.tile-arrow{position:absolute;right:13px;top:15px;color:var(--teal);font-size:16px}
+.grid.dashboard-hidden{display:none}
+.grid.single-view{display:grid;grid-template-columns:minmax(0,1fr);max-width:1000px}
+.grid.single-view>.panel{display:none}
+.grid.single-view>.panel.active-panel{display:block}
+.panel .back-dashboard{display:inline-flex;align-items:center;gap:7px;margin:0 0 15px;padding:9px 12px;border:1px solid #355366;border-radius:9px;background:#142b3b;color:var(--teal);font:600 13px "DM Sans";cursor:pointer}
+.panel .back-dashboard:hover{border-color:var(--teal);background:#193746}
+@media(max-width:900px){.feature-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+ body{font-size:16px}
+ .main{padding:0 15px}
+ .welcome h1{font-size:32px}
+ .subcopy{font-size:14px}
+ .stat div{font-size:12px}.stat small{font-size:11px}
+ .panel{padding:18px}
+ .panel h2{font-size:22px}
+ .feature-dashboard{padding:16px}
+ .feature-dashboard-head h2{font-size:20px}
+ .feature-dashboard-head p:last-child{font-size:13px}
+ .feature-tiles{gap:9px}
+ .feature-tile{min-height:116px;padding:13px}
+ .feature-tile strong{font-size:14px}
+ .feature-tile small{font-size:11px}
+ .task-text,.goal-title,.habit strong,.countdown strong{font-size:14px}
+ .empty,.hint{font-size:13px}
+}
+@media(max-width:380px){.feature-tile{min-height:108px;padding:11px}.tile-icon{width:33px;height:33px}.feature-tile strong{font-size:13px}}
