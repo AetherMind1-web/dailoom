@@ -60,8 +60,7 @@ function renderSchedule(){
 }
 
 function renderDayDashboard(){
- const hour=now.getHours(),greeting=hour<12?"Good morning.":hour<17?"Good afternoon.":"Good evening.";
- $("dayGreeting").textContent=greeting;
+ $("dayGreeting").textContent="Good morning.";
  $("dayOverviewDate").textContent=dateLabel(now);
  const total=state.tasks.length,done=state.tasks.filter(x=>x.done).length,pct=total?Math.round(done/total*100):0;
  $("dayTaskProgress").textContent=pct+"%";$("dayTaskBar").style.width=pct+"%";$("dayTaskMeta").textContent=done+" of "+total+" tasks completed";
@@ -74,6 +73,10 @@ function renderDayDashboard(){
   $("dayNextActivity").textContent="Nothing scheduled";$("dayNextTime").textContent=state.schedule.some(x=>Number(x.day)===day)?"Today's routine is complete":"Add activities to your timetable";
  }
  const habitsTotal=state.habits.length,habitsDone=state.habits.filter(x=>x.checked===todayKey).length;
+ const todaySchedule=state.schedule.filter(x=>Number(x.day)===day);
+ const scheduleDone=todaySchedule.filter(x=>state.scheduleLog[date+"_"+x.id]==="done").length;
+ const planned=total+habitsTotal+todaySchedule.length,completed=done+habitsDone+scheduleDone,overall=planned?Math.round(completed/planned*100):0;
+ $("dayOverallProgress").textContent=overall+"%";$("dayOverallBar").style.width=overall+"%";$("dayOverallMeta").textContent=completed+" of "+planned+" planned actions complete";
  $("dayHabitProgress").textContent=habitsDone+" / "+habitsTotal;
  $("dayHabitMeta").textContent=habitsTotal?(habitsTotal===habitsDone?"All habits checked in":"Keep building your rhythm"):"Create your first daily habit";
  $("dayGoalProgress").textContent=state.goals.length;
