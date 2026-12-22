@@ -3,6 +3,20 @@ let state;try{state=JSON.parse(localStorage.getItem(KEY))||{tasks:[],goals:[],ha
 state.tasks=Array.isArray(state.tasks)?state.tasks:[];state.goals=Array.isArray(state.goals)?state.goals:[];state.habits=Array.isArray(state.habits)?state.habits:[];state.events=Array.isArray(state.events)?state.events:[];state.markedDays=Array.isArray(state.markedDays)?state.markedDays:[];state.dayNotes=state.dayNotes&&typeof state.dayNotes==="object"?state.dayNotes:{};state.monthlyReflections=state.monthlyReflections&&typeof state.monthlyReflections==="object"?state.monthlyReflections:{};state.activityLog=Array.isArray(state.activityLog)?state.activityLog:[];state.schedule=Array.isArray(state.schedule)?state.schedule:[];state.scheduleLog=state.scheduleLog&&typeof state.scheduleLog==="object"?state.scheduleLog:{};state.stopwatch=state.stopwatch&&typeof state.stopwatch==="object"?state.stopwatch:{elapsed:0,startedAt:null,laps:[],sessions:[]};state.stopwatch.elapsed=Number(state.stopwatch.elapsed)||0;state.stopwatch.laps=Array.isArray(state.stopwatch.laps)?state.stopwatch.laps:[];state.stopwatch.sessions=Array.isArray(state.stopwatch.sessions)?state.stopwatch.sessions:[];let toastTimer;const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render()};
+const WELCOME_KEY="dailoom_welcome_seen_v1";
+function closeWelcome(){
+ const overlay=$("welcomeOverlay");if(!overlay)return;
+ overlay.hidden=true;document.body.classList.remove("welcome-open");
+ try{localStorage.setItem(WELCOME_KEY,"yes")}catch{}
+}
+function initWelcome(){
+ const overlay=$("welcomeOverlay");if(!overlay)return;
+ let seen=false;try{seen=localStorage.getItem(WELCOME_KEY)==="yes"}catch{}
+ if(!seen){overlay.hidden=false;document.body.classList.add("welcome-open")}
+ $("welcomeStart").addEventListener("click",()=>{closeWelcome();$("my-day").scrollIntoView({behavior:"smooth",block:"start"})});
+ $("welcomeSkip").addEventListener("click",closeWelcome);
+}
+
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2100)}
 function dateLabel(d){return new Intl.DateTimeFormat(undefined,{month:"short",day:"numeric",weekday:"short"}).format(d)}
 
@@ -263,7 +277,8 @@ $("importBackup").addEventListener("change",async e=>{
   if(!validBackupData(data))throw new Error("This doesn't look like a valid DAILOOM backup.");
   if(!confirm("Restore this backup? Your current DAILOOM data on this device will be replaced. Export a backup first if you want to keep it."))return;
   state={...data,stopwatch:{...data.stopwatch,startedAt:null}};
-  localStorage.setItem(KEY,JSON.stringify(state));render();renderStopwatch();
+  localStorage.setItem(KEY,JSON.stringify(state));render();
+initWelcome();renderStopwatch();
   $("backupStatus").textContent="Backup restored successfully.";
   toast("Your DAILOOM backup has been restored.");
  }catch(err){
